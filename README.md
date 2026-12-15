@@ -11,26 +11,28 @@ dbt incremental models), that's noted inline in the relevant file.
 
 ## Structure
 
+Folders and files are numbered to match the challenge's own section numbers.
+
 | Path | Challenge section | Status |
 |---|---|---|
-| `sql/1.1_employee_hierarchy.sql` | 1.1 | Done |
-| `sql/1.2_orders_without_payments.sql` | 1.2 | Done |
-| `snowflake/2.1_schema.sql` | 2.1 | Done |
-| `snowflake/2.2_load_raw.sql`, `2.2_staging_validation.sql` | 2.2 | Done |
-| `snowflake/2.3_optimized_queries.sql` | 2.3 | Done |
-| `docs/2.4_snowflake_features.md` | 2.4 | Done |
-| Migration design & diagram | 3.1–3.3 | Not started |
-| dbt project (staging/marts/snapshot/tests/metadata) | 4.1–4.2 | Not started |
-| Data product README | 4.3 | Not started |
-| Terraform | 5 (bonus) | Not started |
-| Orchestration / pipeline automation | 6 | Not started |
+| `1_sql/1.1_employee_hierarchy.sql` | 1.1 | Done |
+| `1_sql/1.2_orders_without_payments.sql` | 1.2 | Done |
+| `2_snowflake/2.1_schema.sql` | 2.1 | Done |
+| `2_snowflake/2.2_load_raw.sql`, `2.2_staging_validation.sql` | 2.2 | Done |
+| `2_snowflake/2.3_optimized_queries.sql` | 2.3 | Done |
+| `2_snowflake/2.4_snowflake_features.md` | 2.4 | Done |
+| `3_migration/` (design & diagram) | 3.1–3.3 | Not started |
+| `4_data_modelling/` (dbt project: staging/marts/snapshot/tests/metadata) | 4.1–4.2 | Not started |
+| `4_data_modelling/` (data product README) | 4.3 | Not started |
+| `5_terraform/` (bonus) | 5 | Not started |
+| `6_pipeline/` (orchestration / automation) | 6 | Not started |
 
 Sections are added here as each is finalized, rather than scaffolded ahead
 of time with placeholder content.
 
 ## 1. SQL
 
-Two standalone queries — see `sql/`. 1.1 is a recursive hierarchy query over
+Two standalone queries — see `1_sql/`. 1.1 is a recursive hierarchy query over
 `Employees(EmployeeID, Name, ManagerID)`; 1.2 finds customers with orders but
 no payments.
 
