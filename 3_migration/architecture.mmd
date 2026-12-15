@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph GCP["GCP (us-east4)"]
+        BQ[(BigQuery\nsales dataset)]
+        GCS[["GCS bucket\ngs://sales-landing/sales/"]]
+        BQ -- "EXPORT DATA\n(CSV)" --> GCS
+    end
+
+    subgraph SF["Snowflake (GCP_US_EAST4)"]
+        SI[/Storage Integration\nIAM binding, no stored key/]
+        STG[["External Stage"]]
+        RAW[(RAW.*\nall VARCHAR)]
+        STAGE_V[["STAGING.*\nviews: TRY_CAST, ISO-3,\nreject_reason"]]
+        ANALYTICS[(ANALYTICS.*\nDIM_*, FACT_SALES,\nDATA_QUALITY_REJECTS)]
+        CLONE[(Zero-copy audit clone)]
+
+        GCS -. "roles/storage.objectViewer" .-> SI
+        SI --> STG
+        STG -- "COPY INTO" --> RAW
+        RAW --> STAGE_V
+        STAGE_V -- "dbt build" --> CLONE
+        CLONE -- "23 tests pass" --> ANALYTICS
+    end
+
+    BI[BI dashboards / analysts]
+    ANALYTICS --> BI

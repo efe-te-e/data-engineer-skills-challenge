@@ -1,0 +1,20 @@
+name: 'sales_dw'
+version: '1.0.0'
+config-version: 2
+
+profile: 'sales_dw'
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+
+models:
+  sales_dw:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: analytics
+      +persist_docs:
+        relation: true
+        columns: true

@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer, current state (Type 1).
+    config:
+      contract:
+        enforced: true
+    meta:
+      owner: data-platform
+      contact: data-platform@example.com
+      domain: sales
+      sensitivity: confidential
+      freshness_sla: 24h
+    columns:
+      - name: customer_id
+        description: Natural key from the source system.
+        data_type: number(38,0)
+        meta:
+          sensitivity: internal
+        tests: [not_null, unique]
+      - name: name
+        description: Customer display name.
+        data_type: varchar
+        tests: [not_null]
+      - name: email
+        description: Customer email address. Masked for any role other than ACCOUNTADMIN/PII_READER via MASK_EMAIL.
+        data_type: varchar
+        meta:
+          sensitivity: pii
+          masking_policy: MASK_EMAIL
+      - name: country
+        description: ISO 3166-1 alpha-3 country code, resolved from the free-text source value.
+        data_type: varchar(3)
+
+  - name: dim_products
+    description: One row per product, current state (Type 1). price is the current list price, not historical.
+    config:
+      contract:
+        enforced: true
+    meta:
+      owner: data-platform
+      contact: data-platform@example.com
+      domain: sales
+      sensitivity: internal
+      freshness_sla: 24h
+    columns:
+      - name: product_id
+        description: Natural key from the source system.
+        data_type: number(38,0)
+        tests: [not_null, unique]
+      - name: product_name
+        description: Product display name.
+        data_type: varchar
+        tests: [not_null]
+      - name: category
+        description: Product category. Constrained to the known set used in revenue-by-category reporting.
+        data_type: varchar
+        tests:
+          - accepted_values:
+              values: ['Electronics', 'Clothing', 'Home', 'Toys', 'Sports', 'Books']
+              config: {severity: warn}
+      - name: price
+        description: Current list price. Not usable to reconstruct historical revenue — use fact_sales.amount instead.
+        data_type: number(18,2)
+
+  - name: dim_dates
+    description: One row per calendar day, 2000-01-01 through 2034-12-31. Generated, not sourced.
+    meta:
+      owner: data-platform
+      contact: data-platform@example.com
+      domain: sales
+      sensitivity: public
+    columns:
+      - name: date_key
+        description: Calendar date. Grain of this table.
+        data_type: date
+        tests: [not_null, unique]
+      - name: year
+        data_type: number
+      - name: month
+        data_type: number
+      - name: day
+        data_type: number
+
+  - name: fact_sales
+    description: One row per sales transaction line. Additive on amount across every dimension.
+    config:
+      contract:
+        enforced: true
+    meta:
+      owner: data-platform
+      contact: data-platform@example.com
+      domain: sales
+      sensitivity: confidential
+      freshness_sla: 24h
+    columns:
+      - name: transaction_id
+        description: Natural key from the source system.
+        data_type: number(38,0)
+        tests: [not_null, unique]
+      - name: date_key
+        data_type: date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dates')
+              field: date_key
+      - name: customer_id
+        data_type: number(38,0)
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: product_id
+        data_type: number(38,0)
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: amount
+        description: Amount actually charged on this transaction. Always positive — refunds/cancellations are not modelled.
+        data_type: number(18,2)
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: false
+
+  - name: data_quality_rejects
+    description: One row per source record that failed validation in staging and was excluded from the marts.
+    meta:
+      owner: data-platform
+      contact: data-platform@example.com
+      domain: sales
+      sensitivity: internal
+    columns:
+      - name: source_table
+        tests:
+          - accepted_values:
+              values: ['customers', 'products', 'sales']
+      - name: record_key
+        description: The record's natural key as a string, whatever it parsed to (may itself be null/invalid).
+      - name: reject_reason
+        tests: [not_null]
