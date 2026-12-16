@@ -1,16 +1,8 @@
 # Data Engineer Skills Challenge
 
-My own solution to the challenge — SQL, Snowflake schema/loading/optimization,
+My solution to the challenge — SQL, Snowflake schema/loading/optimization,
 a GCP→Snowflake migration design, data modelling and metadata, and (bonus)
 Terraform and pipeline automation.
-
-This repo is built independently rather than adapted from any other
-candidate's submission. Where a design decision was informed by researching
-how a similar pipeline is commonly built (e.g. Snowflake external stages,
-dbt incremental models), that's noted inline in the relevant file.
-
-**Status: first full draft of every section — pending my own review and
-adjustments before this is final.**
 
 ## Structure
 
