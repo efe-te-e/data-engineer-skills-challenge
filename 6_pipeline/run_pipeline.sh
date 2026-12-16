@@ -53,18 +53,18 @@ echo "--- Step 1/4: Land raw tables ---"
 retry snow sql -c default -f "$ROOT_DIR/3_migration/snowflake_external_stage.sql"
 
 echo "--- Step 2/4: Clone for audit ---"
-snow sql -c default -q "CREATE OR REPLACE DATABASE SALES_DW_AUDIT CLONE SALES_DW;"
+snow sql -c default -q "CREATE OR REPLACE DATABASE SALES_PLATFORM_AUDIT CLONE SALES_PLATFORM;"
 
 echo "--- Step 3/4: Build + test against the audit clone ---"
-if ! snow dbt execute SALES_DW_AUDIT.ANALYTICS.DBT_SALES --args "build --full-refresh"; then
+if ! snow dbt execute SALES_PLATFORM_AUDIT.ANALYTICS.DBT_SALES --args "build --full-refresh"; then
     echo "AUDIT BUILD FAILED -- production untouched. See dbt logs above." >&2
-    snow sql -c default -q "DROP DATABASE IF EXISTS SALES_DW_AUDIT;"
+    snow sql -c default -q "DROP DATABASE IF EXISTS SALES_PLATFORM_AUDIT;"
     exit 1
 fi
 
 echo "--- Step 4/4: Publish (rebuild against production) ---"
-snow dbt execute SALES_DW.ANALYTICS.DBT_SALES --args "build --full-refresh"
-snow sql -c default -q "DROP DATABASE IF EXISTS SALES_DW_AUDIT;"
+snow dbt execute SALES_PLATFORM.ANALYTICS.DBT_SALES --args "build --full-refresh"
+snow sql -c default -q "DROP DATABASE IF EXISTS SALES_PLATFORM_AUDIT;"
 
 echo "=== Pipeline run finished successfully: $(date -u +%Y%m%dT%H%M%SZ) ==="
 echo "Log: ${LOG_FILE}"

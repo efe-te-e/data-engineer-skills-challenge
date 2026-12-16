@@ -25,7 +25,7 @@ digraph architecture {
         RAW [label="RAW.*\n(all VARCHAR)", shape=cylinder, fillcolor="#CFF1FA", color="#29B5E8"];
         STAGE_V [label="STAGING.*\nviews: TRY_CAST,\nISO-3, reject_reason", shape=folder, fillcolor="#CFF1FA", color="#29B5E8"];
         CLONE [label="Zero-copy\naudit clone", shape=cylinder, fillcolor="#FCE8B2", color="#B98A00"];
-        ANALYTICS [label="ANALYTICS.*\nDIM_*, FACT_SALES,\nDATA_QUALITY_REJECTS", shape=cylinder, fillcolor="#CFF1FA", color="#29B5E8"];
+        ANALYTICS [label="ANALYTICS.*\nDIM_*, FACT_SALES,\nREJECTED_RECORDS", shape=cylinder, fillcolor="#CFF1FA", color="#29B5E8"];
 
         {rank=same; SI; STG; RAW; STAGE_V; CLONE; ANALYTICS;}
         SI -> STG -> RAW [label="COPY INTO"];

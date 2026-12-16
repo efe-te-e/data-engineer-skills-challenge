@@ -1,4 +1,4 @@
--- Grain: one customer, current state (Type 1). scd2_customers (a dbt
+-- Grain: one customer, current state (Type 1). customers_scd2_snapshot (a dbt
 -- snapshot, see snapshots/) carries the point-in-time history this table
 -- doesn't.
 

@@ -71,7 +71,7 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... \
 ```python
 # a BashOperator pointed at the same script, or equivalently:
 BashOperator(
-    task_id="sales_dw_pipeline",
+    task_id="sales_platform_pipeline",
     bash_command="./run_pipeline.sh",
     env={
         "SNOWFLAKE_ACCOUNT": "{{ var.value.snowflake_account }}",
@@ -101,3 +101,30 @@ snow sql -c default -f orchestration_incremental.sql   -- every run after
 - Validation reuses the same YAML metadata from Section 4 rather than duplicating rules in the pipeline: dbt build already runs every not_null / unique / relationships / accepted_values test declared in marts.yml, and dbt source freshness checks the SLA from sources.yml - so driving validation from the YAML isn't a separate step, it's simply what dbt build already does.
 
 - The same “build in a clone first” safety net from Sections 2.4 and 3 carries through here as well: both DAGs test everything in a disposable copy before it's allowed anywhere near the real tables.
+
+## Alternatives considered
+
+The task DAGs above clone the whole database for the audit build and
+drop it afterward. Two other orchestration paths were weighed:
+
+- **Schema-level clone + swap, instead of database-level clone + rebuild.**
+  `CREATE SCHEMA ... CLONE` only the `ANALYTICS` schema, build and test
+  into that clone, then `ALTER SCHEMA ... SWAP WITH` the real one — a
+  metadata-only operation. This is cheaper than cloning the whole
+  database (`RAW` doesn't need re-cloning just to re-test `ANALYTICS`)
+  and avoids the cross-database `dbt_project` target juggling the main
+  design needs (`SALES_PLATFORM_AUDIT.ANALYTICS.DBT_SALES` vs
+  `SALES_PLATFORM.ANALYTICS.DBT_SALES`). The trade-off is that a schema
+  swap only protects `ANALYTICS` — a bad load into `RAW` itself isn't
+  caught by this gate the way a full-database clone catches it. See
+  `alternative_schema_swap.sql`.
+
+- **dbt Cloud / GitHub Actions instead of Snowflake Tasks.** Snowflake
+  Tasks keep the whole DAG inside the warehouse with nothing external to
+  run, which is a reasonable fit here. A shop that's already standardized
+  on dbt Cloud or a CI system would more commonly schedule the same
+  `dbt build` through a dbt Cloud job or a GitHub Actions cron workflow
+  instead — same build, but with dbt's own run history, Slack
+  notifications, and PR-triggered CI runs for free, at the cost of an
+  external dependency this project doesn't otherwise have. See
+  `alternative_github_actions.yml`.

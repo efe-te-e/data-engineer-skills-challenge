@@ -24,11 +24,11 @@ models:
         data_type: varchar
         tests: [not_null]
       - name: email
-        description: Customer email address. Masked for any role other than ACCOUNTADMIN/PII_READER via MASK_EMAIL.
+        description: Customer email address. Masked for any role other than ACCOUNTADMIN/PII_READER via EMAIL_MASK_POLICY.
         data_type: varchar
         meta:
           sensitivity: pii
-          masking_policy: MASK_EMAIL
+          masking_policy: EMAIL_MASK_POLICY
       - name: country
         description: ISO 3166-1 alpha-3 country code, resolved from the free-text source value.
         data_type: varchar(3)
@@ -129,7 +129,7 @@ models:
               min_value: 0
               inclusive: false
 
-  - name: data_quality_rejects
+  - name: rejected_records
     description: One row per source record that failed validation in staging and was excluded from the marts.
     meta:
       owner: data-platform

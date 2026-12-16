@@ -18,13 +18,16 @@ Folders and files are numbered to match the challenge's own section numbers.
 | `2_snowflake/2.4_snowflake_features.md` | 2.4 |
 | `3_migration/3.1_migration_approach.md` | 3.1 |
 | `3_migration/3.2_architecture.md`, `architecture.mmd`, `gcp_setup.sh`, `gcp_grant.sh`, `snowflake_external_stage.sql` | 3.2 |
+| `3_migration/alternatives.sql` | alternative approaches considered for 3.2 (external table, fail-fast validation, tag-based masking) |
 | `3_migration/3.3_migration_validation.md` | 3.3 |
 | `4_data_modelling/4.1_modelling.md` | 4.1 |
+| `4_data_modelling/alternative_scd2_dynamic_table.sql` | alternative to the dbt snapshot: SCD2 as a Snowflake Dynamic Table |
 | `4_data_modelling/4.2_metadata.md`, `dbt/models/marts/marts.yml`, `dbt/models/staging/sources.yml` | 4.2 |
 | `4_data_modelling/4.3_data_product_readme.md` | 4.3 |
 | `4_data_modelling/dbt/` | the dbt project backing 4.1–4.3: staging views, marts, an SCD2 snapshot |
 | `5_terraform/` | 5 (bonus) |
 | `6_pipeline/` | 6 |
+| `6_pipeline/alternative_schema_swap.sql`, `alternative_github_actions.yml` | alternative approaches considered for 6 (schema-level clone/swap, GitHub Actions/dbt Cloud orchestration) |
 
 ## 1. SQL
 
@@ -56,7 +59,7 @@ so no egress charge. Phased approach (discovery → extraction → transfer →
 loading → transformation → validation → cutover → rollback), incremental
 loads via `COPY` load history + dbt `merge`, schema changes caught by dbt
 contracts, late-arriving data resolved automatically through
-`data_quality_rejects`, retries via `ON_ERROR = CONTINUE` + idempotent
+`rejected_records`, retries via `ON_ERROR = CONTINUE` + idempotent
 `COPY`. Credentials are a storage integration (an IAM binding, nothing
 stored); PII is masked by role. Validation is row counts + `HASH_AGG`
 reconciliation, with an explicit pass/fail cutover gate.

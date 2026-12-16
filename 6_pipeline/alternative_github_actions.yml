@@ -1,0 +1,46 @@
+# 6. Coding automation — alternative to native Snowflake Tasks: the same
+# dbt build scheduled through GitHub Actions instead. Not active in this
+# repo (no secrets are configured for it); kept here for reference
+# alongside the trade-off discussion in 6_pipeline/README.md.
+#
+# Gives dbt's own run history, failure notifications, and a PR-triggered
+# CI run for free, at the cost of an external scheduler this project
+# otherwise doesn't need (Snowflake Tasks keep the whole DAG inside the
+# warehouse with nothing outside it to run or maintain).
+
+name: dbt build (steady-state)
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC, matches files landing by then
+  pull_request:
+    paths:
+      - "4_data_modelling/dbt/**"
+  workflow_dispatch: {}
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install dbt-snowflake
+
+      # Same audit-before-publish gate as the Snowflake Task DAG: build
+      # into the audit clone first, only continue if it's clean.
+      - name: Build against audit clone
+        run: |
+          dbt build --project-dir 4_data_modelling/dbt --target audit --full-refresh
+
+      - name: Build against production
+        if: success()
+        run: |
+          dbt build --project-dir 4_data_modelling/dbt --target prod --full-refresh
