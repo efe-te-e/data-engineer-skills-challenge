@@ -1,13 +1,12 @@
 -- 2.1 Schema design -- classic star schema.
 --
 -- Snowflake never enforces PRIMARY KEY / FOREIGN KEY at the row level, but
--- declaring them is still useful: dbt and BI tools read this metadata to
--- infer the star automatically, and INFORMATION_SCHEMA documents intent even
--- though nothing here is checked on INSERT.
+-- Uniqueness and not null enforcement are appropriate for a clean star schema
+-- design and useful for dbt and BI tools to easily infer the schema.
 --
--- CREATE TABLE IF NOT EXISTS is used consistently (not CREATE OR REPLACE):
--- OR REPLACE drops and recreates the object, which throws away Time Travel
--- history and clone lineage on it -- see 2.4 for why that matters.
+-- If we want to incorporate clone lineage and time travel history, we must use
+-- CREATE TABLE IF NOT EXISTS instead of CREATE and REPLACE that drops and 
+-- recreates the object.
 
 CREATE TABLE IF NOT EXISTS DIM_CUSTOMERS (
     CUSTOMER_ID NUMBER   NOT NULL,
@@ -33,12 +32,12 @@ CREATE TABLE IF NOT EXISTS DIM_DATES (
     CONSTRAINT PK_DIM_DATES PRIMARY KEY (DATE_KEY)
 );
 
--- CLUSTER BY (DATE_KEY): a no-op at this exercise's row count (everything
--- fits in one micro-partition), but worth declaring for the volumes assumed
--- in Section 3 (~200M rows, growing ~5M/month). Almost every query here
--- (2.3's monthly trend, Section 3's reconciliation) filters or groups by
--- date, so keeping pruning effective matters once the table is actually
--- bigger than one partition.
+-- Given the volumes described in Section 3 200M rows, growing ~5M/month) is 
+-- worth considering to add CLUSTER BY (DATE_KEY) on FACT_SALES once it's at 
+-- real scale, since almost every query here (2.3's monthly trend, 3's reconciliation) 
+-- filters or groups by date, that keeping pruning effective instead of relying 
+-- on natural load-order clustering.
+
 CREATE TABLE IF NOT EXISTS FACT_SALES (
     TRANSACTION_ID NUMBER NOT NULL,
     DATE_KEY       DATE   NOT NULL,
