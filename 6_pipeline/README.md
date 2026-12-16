@@ -2,6 +2,8 @@
 
 ![Pipeline DAGs](pipeline_dag.png)
 
+*Figure: the bootstrap and incremental task DAGs, including the audit-clone gate.*
+
 Automates loading + transformation end to end, in two forms that run the
 same underlying steps:
 
