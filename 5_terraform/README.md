@@ -73,3 +73,16 @@ or committed to version control.
 6. **After the first apply**, run `gcp_grant.sh` with the
    `snowflake_sa_for_bucket_grant` output — the one deliberately-manual
    step between Terraform and the data pipeline being live end to end.
+
+
+## Notes
+
+- This is plan-only - none of it has been applied against a real account. It's the representative subset the prompt asks for: bucket, database, schemas, warehouse, roles, and the storage integration.
+
+- What Terraform owns versus what the pipeline owns: Terraform manages things that exist independent of whether any data has been loaded - the warehouse, the database, the schemas. Anything whose shape depends on the data itself (actual tables, their columns) is dbt's responsibility, since dbt's tests and contracts are what keep that honest - Terraform has no equivalent for “this table's columns changed, fail the build”.
+
+- Environments are separated with one .tfvars file per environment (dev/prod), each pointing at its own Terraform state, so a change in dev can never touch - or lock - prod's state.
+
+- Secrets never appear in any .tf file. Both the Snowflake and Google providers authenticate via environment variables set by whatever runs terraform apply, never a value typed into a variable or committed anywhere.
+
+- Applying it safely follows init → validate → plan (reading the plan output line by line) → apply in dev first → apply in prod only with a second person's sign-off and never with auto-approve.

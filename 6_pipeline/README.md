@@ -84,3 +84,16 @@ BashOperator(
 snow sql -c default -f orchestration_bootstrap.sql     -- first run only
 snow sql -c default -f orchestration_incremental.sql   -- every run after
 ```
+
+
+## Notes
+
+- The pipeline is built two ways on purpose: as native Snowflake tasks, which need no external scheduler at all, and as a plain shell script for anywhere without Snowflake tasks available - a CI job, a cron box, or an Airflow step calling the same script.
+
+- Logging happens automatically: everything written to stdout is also tee'd to a timestamped log file, so every run leaves a record with no separate logging setup required.
+
+- Retries apply only to the network-dependent step (the Snowflake CLI call) - a few attempts with a short backoff, since a network blip is worth retrying. The dbt build itself is deliberately not retried: a failing data-quality test is real information about the data, and retrying it until it happens to pass would defeat the purpose of testing.
+
+- Validation reuses the same YAML metadata from Section 4 rather than duplicating rules in the pipeline: dbt build already runs every not_null / unique / relationships / accepted_values test declared in marts.yml, and dbt source freshness checks the SLA from sources.yml - so driving validation from the YAML isn't a separate step, it's simply what dbt build already does.
+
+- The same “build in a clone first” safety net from Sections 2.4 and 3 carries through here as well: both DAGs test everything in a disposable copy before it's allowed anywhere near the real tables.
