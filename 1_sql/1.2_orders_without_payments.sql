@@ -16,10 +16,3 @@ WHERE NOT EXISTS (
     FROM Payments p
     WHERE p.CustomerID = o.CustomerID
 );
-
--- Equivalent LEFT JOIN form, for reference:
---
--- SELECT DISTINCT o.CustomerID
--- FROM Orders o
--- LEFT JOIN Payments p ON p.CustomerID = o.CustomerID
--- WHERE p.CustomerID IS NULL;
