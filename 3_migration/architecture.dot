@@ -1,0 +1,41 @@
+digraph architecture {
+    rankdir=TB;
+    fontname="Helvetica";
+    bgcolor="white";
+    nodesep=0.35; ranksep=0.45;
+    node [fontname="Helvetica", fontsize=16, style=filled];
+    edge [fontname="Helvetica", fontsize=13, color="#555555", penwidth=1.3];
+
+    subgraph cluster_gcp {
+        label="GCP (us-east4)";
+        fontsize=18; fontname="Helvetica-Bold";
+        style="rounded"; color="#4285F4"; bgcolor="#EAF1FE";
+        rankdir=LR;
+        BQ [label="BigQuery\nsales dataset", shape=cylinder, fillcolor="#D2E3FC", color="#4285F4"];
+        GCS [label="GCS bucket\ngs://sales-landing/sales/", shape=folder, fillcolor="#D2E3FC", color="#4285F4"];
+        BQ -> GCS [label="EXPORT DATA (CSV)"];
+    }
+
+    subgraph cluster_sf {
+        label="Snowflake (GCP_US_EAST4)";
+        fontsize=18; fontname="Helvetica-Bold";
+        style="rounded"; color="#29B5E8"; bgcolor="#E6F7FC";
+        SI [label="Storage\nIntegration\n(IAM binding,\nno stored key)", shape=component, fillcolor="#CFF1FA", color="#29B5E8"];
+        STG [label="External\nStage", shape=folder, fillcolor="#CFF1FA", color="#29B5E8"];
+        RAW [label="RAW.*\n(all VARCHAR)", shape=cylinder, fillcolor="#CFF1FA", color="#29B5E8"];
+        STAGE_V [label="STAGING.*\nviews: TRY_CAST,\nISO-3, reject_reason", shape=folder, fillcolor="#CFF1FA", color="#29B5E8"];
+        CLONE [label="Zero-copy\naudit clone", shape=cylinder, fillcolor="#FCE8B2", color="#B98A00"];
+        ANALYTICS [label="ANALYTICS.*\nDIM_*, FACT_SALES,\nDATA_QUALITY_REJECTS", shape=cylinder, fillcolor="#CFF1FA", color="#29B5E8"];
+
+        {rank=same; SI; STG; RAW; STAGE_V; CLONE; ANALYTICS;}
+        SI -> STG -> RAW [label="COPY INTO"];
+        RAW -> STAGE_V;
+        STAGE_V -> CLONE [label="dbt build"];
+        CLONE -> ANALYTICS [label="all tests pass"];
+    }
+
+    BI [label="BI dashboards / analysts", shape=box, style="rounded,filled", fillcolor="#E8EAED", color="#555555", fontsize=16];
+
+    GCS -> SI [label="roles/storage.objectViewer", style=dashed, fontsize=12];
+    ANALYTICS -> BI;
+}

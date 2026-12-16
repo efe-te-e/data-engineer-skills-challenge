@@ -1,5 +1,7 @@
 # 6. Coding automation
 
+![Pipeline DAGs](pipeline_dag.png)
+
 Automates loading + transformation end to end, in two forms that run the
 same underlying steps:
 

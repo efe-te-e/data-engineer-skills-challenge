@@ -1,0 +1,32 @@
+digraph pipeline {
+    rankdir=LR;
+    fontname="Helvetica";
+    bgcolor="white";
+    node [fontname="Helvetica", fontsize=11, style=filled];
+    edge [fontname="Helvetica", fontsize=9, color="#555555"];
+
+    subgraph cluster_bootstrap {
+        label="Bootstrap (one-time, full load)";
+        fontsize=12; fontname="Helvetica-Bold";
+        style="rounded"; color="#29B5E8"; bgcolor="#E6F7FC";
+        B1 [label="Land RAW\n(COPY INTO)", shape=box, style="rounded,filled", fillcolor="#CFF1FA", color="#29B5E8"];
+        B2 [label="dbt build\n--full-refresh", shape=box, style="rounded,filled", fillcolor="#CFF1FA", color="#29B5E8"];
+        B1 -> B2;
+    }
+
+    subgraph cluster_incremental {
+        label="Incremental (every run after)";
+        fontsize=12; fontname="Helvetica-Bold";
+        style="rounded"; color="#34A853"; bgcolor="#E6F4EA";
+        I1 [label="Land RAW\n(COPY INTO, retried)", shape=box, style="rounded,filled", fillcolor="#CEEAD6", color="#34A853"];
+        I2 [label="Clone for audit\n(zero-copy)", shape=box, style="rounded,filled", fillcolor="#CEEAD6", color="#34A853"];
+        I3 [label="dbt build + test\nagainst clone", shape=box, style="rounded,filled", fillcolor="#CEEAD6", color="#34A853"];
+        I4 [label="Publish\n(rebuild vs production)", shape=box, style="rounded,filled", fillcolor="#CEEAD6", color="#34A853"];
+        I5 [label="Drop audit clone", shape=box, style="rounded,filled", fillcolor="#CEEAD6", color="#34A853"];
+        Fail [label="FAILED\naudit untouched,\nproduction untouched", shape=box, style="rounded,filled", fillcolor="#FAD2CF", color="#C5221F"];
+        I1 -> I2 -> I3;
+        I3 -> I4 [label="  all tests pass"];
+        I4 -> I5;
+        I3 -> Fail [label="  any test fails", color="#C5221F", fontcolor="#C5221F"];
+    }
+}

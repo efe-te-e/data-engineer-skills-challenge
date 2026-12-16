@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 420" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555555"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="420" fill="white"/>
+
+  <!-- Row 1: boxes 1-4 left to right -->
+  <!-- box template: 280 wide, 120 tall -->
+  <g>
+    <rect x="20"  y="20" width="280" height="120" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="160" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">1. Discovery</text>
+    <text x="160" y="95" text-anchor="middle" font-size="17" fill="#333333">inventory &amp; dependents</text>
+  </g>
+  <g>
+    <rect x="340" y="20" width="280" height="120" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="480" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">2. Extraction</text>
+    <text x="480" y="95" text-anchor="middle" font-size="17" fill="#333333">EXPORT DATA to GCS</text>
+  </g>
+  <g>
+    <rect x="660" y="20" width="280" height="120" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="800" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">3. Transfer</text>
+    <text x="800" y="95" text-anchor="middle" font-size="17" fill="#333333">same region, no hop</text>
+  </g>
+  <g>
+    <rect x="980" y="20" width="280" height="120" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="1120" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">4. Loading</text>
+    <text x="1120" y="95" text-anchor="middle" font-size="17" fill="#333333">COPY INTO RAW (VARCHAR)</text>
+  </g>
+
+  <!-- Row 1 arrows -->
+  <line x1="300" y1="80" x2="336" y2="80" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="620" y1="80" x2="656" y2="80" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="940" y1="80" x2="976" y2="80" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- connector down from box4 to box5 (far right) -->
+  <line x1="1120" y1="140" x2="1120" y2="240" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Row 2: boxes 5-8, right to left -->
+  <g>
+    <rect x="980" y="240" width="280" height="140" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="1120" y="285" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">5. Transformation</text>
+    <text x="1120" y="313" text-anchor="middle" font-size="16" fill="#333333">dbt: RAW -&gt; STAGING</text>
+    <text x="1120" y="335" text-anchor="middle" font-size="16" fill="#333333">-&gt; ANALYTICS</text>
+  </g>
+  <g>
+    <rect x="660" y="240" width="280" height="140" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="800" y="295" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">6. Validation</text>
+    <text x="800" y="323" text-anchor="middle" font-size="17" fill="#333333">row counts + HASH_AGG</text>
+  </g>
+  <g>
+    <rect x="340" y="240" width="280" height="140" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2"/>
+    <text x="480" y="285" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">7. Cutover</text>
+    <text x="480" y="313" text-anchor="middle" font-size="16" fill="#333333">freeze, final load,</text>
+    <text x="480" y="335" text-anchor="middle" font-size="16" fill="#333333">repoint BI</text>
+  </g>
+  <g>
+    <rect x="20"  y="240" width="280" height="140" rx="14" fill="#FCE8B2" stroke="#B98A00" stroke-width="2"/>
+    <text x="160" y="295" text-anchor="middle" font-size="22" font-weight="bold" fill="#1a1a1a">8. Rollback</text>
+    <text x="160" y="323" text-anchor="middle" font-size="16" fill="#333333">repoint back -</text>
+    <text x="160" y="345" text-anchor="middle" font-size="16" fill="#333333">source untouched</text>
+  </g>
+
+  <!-- Row 2 arrows, right to left -->
+  <line x1="976" y1="310" x2="940" y2="310" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="656" y1="310" x2="620" y2="310" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="336" y1="310" x2="300" y2="310" stroke="#555555" stroke-width="2.5" marker-end="url(#arrow)"/>
+</svg>
