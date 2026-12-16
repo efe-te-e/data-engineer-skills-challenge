@@ -20,13 +20,13 @@ validated AS (
         NULLIF(TRIM(s.NAME), '')            AS name,
         LOWER(TRIM(s.EMAIL))                AS email,
         TRIM(s.COUNTRY)                     AS country_raw,
-        ANALYTICS.ISO_ALPHA3(TRIM(s.COUNTRY)) AS country_iso3,
+        ANALYTICS.COUNTRY_ISO3(TRIM(s.COUNTRY)) AS country_iso3,
         s._FILENAME, s._ROW_NUMBER, s._LOADED_AT,
         CASE
             WHEN TRY_TO_NUMBER(s.CUSTOMER_ID) IS NULL        THEN 'invalid_customer_id'
             WHEN NULLIF(TRIM(s.NAME), '') IS NULL            THEN 'missing_name'
             WHEN s.COUNTRY IS NOT NULL
-                 AND ANALYTICS.ISO_ALPHA3(TRIM(s.COUNTRY)) IS NULL THEN 'unmapped_country'
+                 AND ANALYTICS.COUNTRY_ISO3(TRIM(s.COUNTRY)) IS NULL THEN 'unmapped_country'
             ELSE NULL
         END AS reject_reason
     FROM source s

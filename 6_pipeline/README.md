@@ -71,7 +71,7 @@ export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... \
 ```python
 # a BashOperator pointed at the same script, or equivalently:
 BashOperator(
-    task_id="sales_dw_pipeline",
+    task_id="sales_platform_pipeline",
     bash_command="./run_pipeline.sh",
     env={
         "SNOWFLAKE_ACCOUNT": "{{ var.value.snowflake_account }}",

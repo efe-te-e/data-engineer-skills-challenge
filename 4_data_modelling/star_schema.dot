@@ -42,14 +42,14 @@ digraph star {
 
     SCD2 [label=<
         <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#E8EAED" COLOR="#555555">
-        <TR><TD BGCOLOR="#D2D5D9"><B>scd2_customers</B></TD></TR>
+        <TR><TD BGCOLOR="#D2D5D9"><B>customers_scd2_snapshot</B></TD></TR>
         <TR><TD ALIGN="LEFT">PK customer_id + valid_from</TD></TR>
         <TR><TD ALIGN="LEFT">full version history</TD></TR>
         </TABLE>>];
 
     REJECTS [label=<
         <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" BGCOLOR="#FAD2CF" COLOR="#C5221F">
-        <TR><TD BGCOLOR="#F6AEA9"><B>data_quality_rejects</B></TD></TR>
+        <TR><TD BGCOLOR="#F6AEA9"><B>rejected_records</B></TD></TR>
         <TR><TD ALIGN="LEFT">one rejected source record</TD></TR>
         <TR><TD ALIGN="LEFT">reject_reason</TD></TR>
         </TABLE>>];

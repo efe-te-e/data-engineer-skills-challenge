@@ -10,7 +10,7 @@ flowchart LR
         STG[["External Stage"]]
         RAW[(RAW.*\nall VARCHAR)]
         STAGE_V[["STAGING.*\nviews: TRY_CAST, ISO-3,\nreject_reason"]]
-        ANALYTICS[(ANALYTICS.*\nDIM_*, FACT_SALES,\nDATA_QUALITY_REJECTS)]
+        ANALYTICS[(ANALYTICS.*\nDIM_*, FACT_SALES,\nREJECTED_RECORDS)]
         CLONE[(Zero-copy audit clone)]
 
         GCS -. "roles/storage.objectViewer" .-> SI

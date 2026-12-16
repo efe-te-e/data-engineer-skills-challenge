@@ -2,7 +2,7 @@
 --
 -- Inner joins on purpose: a sales row whose customer or product didn't
 -- survive validation has no place in the fact table. It isn't lost --
--- data_quality_rejects reports it with a reason.
+-- rejected_records reports it with a reason.
 --
 -- Incremental MERGE on transaction_id: a redelivered transaction (see
 -- stg_sales' _occurrence window) is a correction, not a second row.
@@ -10,7 +10,7 @@
 -- KNOWN LIMIT: MERGE only inserts/updates, never deletes. If a later file
 -- redelivers a transaction with, say, an unparseable amount, the row drops
 -- out of this select and the previous good version stays in the fact
--- table -- correct, but stale, until a full-refresh. data_quality_rejects
+-- table -- correct, but stale, until a full-refresh. rejected_records
 -- still reports the bad delivery either way, so the discrepancy is visible
 -- rather than silent.
 

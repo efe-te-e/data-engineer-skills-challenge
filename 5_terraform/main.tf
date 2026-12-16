@@ -11,7 +11,7 @@ provider "google" {
 }
 
 locals {
-  db_name = var.environment == "prod" ? "SALES_DW" : "SALES_DW_${upper(var.environment)}"
+  db_name = var.environment == "prod" ? "SALES_PLATFORM" : "SALES_PLATFORM_${upper(var.environment)}"
 }
 
 # -- GCP: the landing bucket -------------------------------------------------
@@ -30,23 +30,23 @@ resource "google_storage_bucket" "sales_landing" {
 
 # -- Snowflake: database / schemas / warehouse / roles ----------------------
 
-resource "snowflake_database" "sales_dw" {
+resource "snowflake_database" "sales_platform" {
   name    = local.db_name
   comment = "Sales star schema -- managed by Terraform (${var.environment})"
 }
 
 resource "snowflake_schema" "raw" {
-  database = snowflake_database.sales_dw.name
+  database = snowflake_database.sales_platform.name
   name     = "RAW"
 }
 
 resource "snowflake_schema" "staging" {
-  database = snowflake_database.sales_dw.name
+  database = snowflake_database.sales_platform.name
   name     = "STAGING"
 }
 
 resource "snowflake_schema" "analytics" {
-  database            = snowflake_database.sales_dw.name
+  database            = snowflake_database.sales_platform.name
   name                 = "ANALYTICS"
   data_retention_days = var.data_retention_days
 }
@@ -69,15 +69,15 @@ resource "snowflake_grant_privileges_to_role" "pii_reader_select" {
   on_schema_object {
     future {
       object_type_plural = "TABLES"
-      in_schema           = "${snowflake_database.sales_dw.name}.${snowflake_schema.analytics.name}"
+      in_schema           = "${snowflake_database.sales_platform.name}.${snowflake_schema.analytics.name}"
     }
   }
 }
 
 # -- GCP <-> Snowflake: storage integration ----------------------------------
 
-resource "snowflake_storage_integration" "gcs_sales" {
-  name    = "GCS_SALES_INTEGRATION_${upper(var.environment)}"
+resource "snowflake_storage_integration" "gcs_landing" {
+  name    = "GCS_LANDING_INTEGRATION_${upper(var.environment)}"
   type    = "EXTERNAL_STAGE"
   enabled = true
 

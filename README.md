@@ -56,7 +56,7 @@ so no egress charge. Phased approach (discovery → extraction → transfer →
 loading → transformation → validation → cutover → rollback), incremental
 loads via `COPY` load history + dbt `merge`, schema changes caught by dbt
 contracts, late-arriving data resolved automatically through
-`data_quality_rejects`, retries via `ON_ERROR = CONTINUE` + idempotent
+`rejected_records`, retries via `ON_ERROR = CONTINUE` + idempotent
 `COPY`. Credentials are a storage integration (an IAM binding, nothing
 stored); PII is masked by role. Validation is row counts + `HASH_AGG`
 reconciliation, with an explicit pass/fail cutover gate.

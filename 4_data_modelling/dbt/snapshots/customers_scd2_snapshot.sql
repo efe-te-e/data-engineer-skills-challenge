@@ -2,7 +2,7 @@
 -- the source has no updated_at -- dbt detects a change by comparing the
 -- listed columns between snapshots instead.
 
-{% snapshot scd2_customers %}
+{% snapshot customers_scd2_snapshot %}
 
 {{ config(
     target_schema = 'analytics',

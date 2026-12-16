@@ -1,14 +1,14 @@
-name: 'sales_dw'
+name: 'sales_platform'
 version: '1.0.0'
 config-version: 2
 
-profile: 'sales_dw'
+profile: 'sales_platform'
 
 model-paths: ["models"]
 snapshot-paths: ["snapshots"]
 
 models:
-  sales_dw:
+  sales_platform:
     staging:
       +materialized: view
       +schema: staging

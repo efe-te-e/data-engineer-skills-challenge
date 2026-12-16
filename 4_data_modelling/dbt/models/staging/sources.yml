@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: raw
-    database: SALES_DW
+    database: SALES_PLATFORM
     schema: RAW
     tables:
       - name: raw_customers
